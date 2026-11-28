@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
+import { CategoryChip } from "@/components/category-chip";
 import { SpotCard } from "@/components/spot-card";
 import { CATEGORY_EMOJI, Category, SPOTS } from "@/data/spots";
 
@@ -34,6 +35,16 @@ export default function Index() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>{SPOTS.length} places worth visiting</Text>
       <Text style={styles.summary}>{summary}</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chips}
+        contentContainerStyle={styles.chipsContent}
+      >
+        {CATEGORIES.map((category) => (
+          <CategoryChip key={category} category={category} />
+        ))}
+      </ScrollView>
       {SPOTS.map((spot) => (
         <SpotCard key={spot.id} spot={spot} />
       ))}
@@ -56,5 +67,14 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 16,
     fontWeight: "600",
+  },
+  chips: {
+    marginHorizontal: -16,
+    marginBottom: 16,
+  },
+  chipsContent: {
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
   },
 });
