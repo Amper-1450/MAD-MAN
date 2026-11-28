@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { CategoryBadge } from "@/components/category-badge";
 import { CATEGORY_EMOJI, Spot } from "@/data/spots";
 
 interface Props {
@@ -14,6 +15,7 @@ export function SpotCard({ spot }: Props) {
         <Text style={styles.description} numberOfLines={2}>
           {spot.description}
         </Text>
+        <CategoryBadge category={spot.category} />
       </View>
     </View>
   );
