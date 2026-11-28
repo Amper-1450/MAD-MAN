@@ -1,11 +1,39 @@
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { SpotCard } from "@/components/spot-card";
-import { SPOTS } from "@/data/spots";
+import { CATEGORY_EMOJI, Category, SPOTS } from "@/data/spots";
+
+const CATEGORY_PLURAL: Record<Category, string> = {
+  sight: "sights",
+  food: "food",
+  park: "parks",
+  museum: "museums",
+  campus: "campuses",
+  shop: "shops",
+};
+
+const CATEGORIES = Object.keys(CATEGORY_EMOJI) as Category[];
+
+function countByCategory() {
+  const counts: Partial<Record<Category, number>> = {};
+  for (const spot of SPOTS) {
+    counts[spot.category] = (counts[spot.category] ?? 0) + 1;
+  }
+  return counts;
+}
 
 export default function Index() {
+  const counts = countByCategory();
+  const summary = CATEGORIES.filter((category) => counts[category])
+    .map((category) => {
+      const count = counts[category] ?? 0;
+      return `${count} ${count === 1 ? category : CATEGORY_PLURAL[category]}`;
+    })
+    .join(" · ");
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>{SPOTS.length} places worth visiting</Text>
+      <Text style={styles.summary}>{summary}</Text>
       {SPOTS.map((spot) => (
         <SpotCard key={spot.id} spot={spot} />
       ))}
@@ -22,7 +50,11 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   subtitle: {
-    marginBottom: 16,
     color: "#666",
+  },
+  summary: {
+    marginTop: 4,
+    marginBottom: 16,
+    fontWeight: "600",
   },
 });
