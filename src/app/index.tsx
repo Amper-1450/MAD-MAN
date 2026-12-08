@@ -4,6 +4,7 @@ import { CATEGORY_EMOJI, Category, SPOTS } from "@/data/spots";
 import { useState } from "react";
 import {
   FlatList,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -21,6 +22,7 @@ export default function Index() {
     null,
   );
   const [onlyFavourites, setOnlyFavourites] = useState(false);
+  const [sortAscending, setSortAscending] = useState(true);
 
   const query = search.trim().toLowerCase();
   const visibleSpots = SPOTS.filter(
@@ -28,6 +30,11 @@ export default function Index() {
       spot.name.toLowerCase().includes(query) &&
       (selectedCategory === null || spot.category === selectedCategory) &&
       (!onlyFavourites || favourites.includes(spot.id)),
+  );
+  const sortedSpots = [...visibleSpots].sort((a, b) =>
+    sortAscending
+      ? a.name.localeCompare(b.name, "pl")
+      : b.name.localeCompare(a.name, "pl"),
   );
 
   function toggleFavourite(id: string) {
@@ -82,12 +89,20 @@ export default function Index() {
       <View style={styles.controls}>
         <Text style={styles.switchLabel}>Only favourites</Text>
         <Switch value={onlyFavourites} onValueChange={setOnlyFavourites} />
+        <Pressable
+          style={styles.button}
+          onPress={() => setSortAscending((current) => !current)}
+        >
+          <Text style={styles.buttonText}>
+            {sortAscending ? "A → Z" : "Z → A"}
+          </Text>
+        </Pressable>
       </View>
       <Text style={styles.subtitle}>
         {visibleSpots.length} spots · {favourites.length} favourites
       </Text>
       <FlatList
-        data={visibleSpots}
+        data={sortedSpots}
         keyExtractor={(spot) => spot.id}
         renderItem={({ item }) => (
           <SpotCard
@@ -135,6 +150,17 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     fontSize: 15,
+  },
+  button: {
+    marginLeft: "auto",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: "#264653",
+  },
+  buttonText: {
+    color: "white",
+    fontWeight: "600",
   },
   subtitle: {
     marginHorizontal: 16,
