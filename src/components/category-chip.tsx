@@ -1,17 +1,22 @@
-import { StyleSheet, Text, View } from "react-native";
 import { CATEGORY_EMOJI, Category } from "@/data/spots";
+import { Pressable, StyleSheet, Text } from "react-native";
 
 interface Props {
   category: Category;
+  isActive: boolean;
+  onPress: () => void;
 }
 
-export function CategoryChip({ category }: Props) {
+export function CategoryChip({ category, isActive, onPress }: Props) {
   return (
-    <View style={styles.chip}>
-      <Text style={styles.label}>
+    <Pressable
+      onPress={onPress}
+      style={[styles.chip, isActive && styles.activeChip]}
+    >
+      <Text style={[styles.label, isActive && styles.activeLabel]}>
         {CATEGORY_EMOJI[category]} {category}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -21,9 +26,15 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 16,
     backgroundColor: "white",
-    boxShadow: "0 1px 4px rgba(0, 0, 0, 0.1)",
+  },
+  activeChip: {
+    backgroundColor: "#264653",
   },
   label: {
     fontSize: 15,
+  },
+  activeLabel: {
+    color: "white",
+    fontWeight: "600",
   },
 });
