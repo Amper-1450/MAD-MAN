@@ -35,6 +35,5 @@ const styles = StyleSheet.create({
   },
   activeLabel: {
     color: "white",
-    fontWeight: "600",
   },
 });

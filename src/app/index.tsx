@@ -6,6 +6,7 @@ import {
   FlatList,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -19,12 +20,14 @@ export default function Index() {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null,
   );
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
 
   const query = search.trim().toLowerCase();
   const visibleSpots = SPOTS.filter(
     (spot) =>
       spot.name.toLowerCase().includes(query) &&
-      (selectedCategory === null || spot.category === selectedCategory),
+      (selectedCategory === null || spot.category === selectedCategory) &&
+      (!onlyFavourites || favourites.includes(spot.id)),
   );
 
   function toggleFavourite(id: string) {
@@ -35,6 +38,20 @@ export default function Index() {
 
   function toggleCategory(category: Category) {
     setSelectedCategory((current) => (current === category ? null : category));
+  }
+
+  function getEmptyMessage() {
+    if (onlyFavourites && favourites.length === 0) {
+      return "No favourites yet. Tap ♡ on a spot to add it.";
+    }
+    if (query !== "") {
+      return onlyFavourites
+        ? `No favourites match “${search.trim()}”.`
+        : `No spots match “${search.trim()}”.`;
+    }
+    return onlyFavourites
+      ? "No favourites in this category."
+      : "No spots in this category.";
   }
 
   return (
@@ -62,6 +79,10 @@ export default function Index() {
           />
         ))}
       </ScrollView>
+      <View style={styles.controls}>
+        <Text style={styles.switchLabel}>Only favourites</Text>
+        <Switch value={onlyFavourites} onValueChange={setOnlyFavourites} />
+      </View>
       <Text style={styles.subtitle}>
         {visibleSpots.length} spots · {favourites.length} favourites
       </Text>
@@ -76,7 +97,7 @@ export default function Index() {
           />
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>No spots match “{search}”.</Text>
+          <Text style={styles.empty}>{getEmptyMessage()}</Text>
         }
         contentContainerStyle={styles.list}
       />
@@ -104,6 +125,16 @@ const styles = StyleSheet.create({
   chipsContent: {
     gap: 8,
     paddingHorizontal: 16,
+  },
+  controls: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginHorizontal: 16,
+    marginBottom: 4,
+  },
+  switchLabel: {
+    fontSize: 15,
   },
   subtitle: {
     marginHorizontal: 16,
