@@ -135,6 +135,7 @@ const styles = StyleSheet.create({
   },
   chips: {
     flexGrow: 0,
+    flexShrink: 0,
     marginBottom: 8,
   },
   chipsContent: {
