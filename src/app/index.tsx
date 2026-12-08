@@ -1,7 +1,7 @@
 import { CategoryChip } from "@/components/category-chip";
 import { SpotCard } from "@/components/spot-card";
-import { CATEGORY_EMOJI, Category, SPOTS } from "@/data/spots";
-import { useState } from "react";
+import { CATEGORY_EMOJI, Category, SPOTS, Spot } from "@/data/spots";
+import { useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -23,6 +23,8 @@ export default function Index() {
   );
   const [onlyFavourites, setOnlyFavourites] = useState(false);
   const [sortAscending, setSortAscending] = useState(true);
+  const [surpriseId, setSurpriseId] = useState<string | null>(null);
+  const listRef = useRef<FlatList<Spot>>(null);
 
   const query = search.trim().toLowerCase();
   const visibleSpots = SPOTS.filter(
@@ -45,6 +47,15 @@ export default function Index() {
 
   function toggleCategory(category: Category) {
     setSelectedCategory((current) => (current === category ? null : category));
+  }
+
+  function surpriseMe() {
+    if (sortedSpots.length === 0) {
+      return;
+    }
+    const index = Math.floor(Math.random() * sortedSpots.length);
+    setSurpriseId(sortedSpots[index].id);
+    listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
   }
 
   function getEmptyMessage() {
@@ -98,16 +109,23 @@ export default function Index() {
           </Text>
         </Pressable>
       </View>
-      <Text style={styles.subtitle}>
-        {visibleSpots.length} spots · {favourites.length} favourites
-      </Text>
+      <View style={styles.controls}>
+        <Text style={styles.subtitle}>
+          {visibleSpots.length} spots · {favourites.length} favourites
+        </Text>
+        <Pressable style={styles.button} onPress={surpriseMe}>
+          <Text style={styles.buttonText}>🎲 Surprise me</Text>
+        </Pressable>
+      </View>
       <FlatList
+        ref={listRef}
         data={sortedSpots}
         keyExtractor={(spot) => spot.id}
         renderItem={({ item }) => (
           <SpotCard
             spot={item}
             isFavourite={favourites.includes(item.id)}
+            isHighlighted={item.id === surpriseId}
             onToggleFavourite={() => toggleFavourite(item.id)}
           />
         )}
@@ -147,7 +165,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
     marginHorizontal: 16,
-    marginBottom: 4,
+    marginBottom: 8,
   },
   switchLabel: {
     fontSize: 15,
@@ -164,8 +182,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   subtitle: {
-    marginHorizontal: 16,
-    marginBottom: 8,
     color: "#666",
   },
   list: {

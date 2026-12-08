@@ -5,11 +5,17 @@ interface Props {
   spot: Spot;
   isFavourite: boolean;
   onToggleFavourite: () => void;
+  isHighlighted?: boolean;
 }
 
-export function SpotCard({ spot, isFavourite, onToggleFavourite }: Props) {
+export function SpotCard({
+  spot,
+  isFavourite,
+  onToggleFavourite,
+  isHighlighted = false,
+}: Props) {
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, isHighlighted && styles.highlighted]}>
       <Text style={styles.emoji}>{CATEGORY_EMOJI[spot.category]}</Text>
       <View style={styles.text}>
         <Text style={styles.name}>{spot.name}</Text>
@@ -37,6 +43,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderRadius: 12,
     backgroundColor: "white",
+  },
+  highlighted: {
+    borderWidth: 2,
+    borderColor: "#f4a261",
   },
   emoji: {
     fontSize: 32,
